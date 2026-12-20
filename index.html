@@ -34,7 +34,7 @@ input[type=checkbox]{accent-color:#b5e06a;margin:0}
 .pt b{color:var(--lime);font-weight:500}
 #hide{position:absolute;top:14px;right:12px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 9px;cursor:pointer}
 #show{position:fixed;top:12px;left:12px;z-index:2;display:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:600 14px "Inter Tight";cursor:pointer}
-#lg{position:fixed;top:12px;right:56px;z-index:3;width:260px;max-height:calc(100vh - 24px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px)}
+#lg{position:fixed;left:364px;bottom:12px;z-index:3;width:260px;max-height:calc(100vh - 24px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px)}
 #lgBtn{width:100%;display:flex;justify-content:space-between;background:none;border:0;color:var(--ink);font:600 15px "Inter Tight";padding:10px 14px;cursor:pointer;min-height:44px}
 #lgBody{padding:0 14px 12px}
 #lgBody h4{margin:10px 0 4px;font:600 12px Inter;color:var(--lime)}
@@ -49,10 +49,11 @@ label.row{cursor:pointer}
 .sq{height:14px;border-radius:3px}
 .row .cb{margin-left:auto}
 #lg.closed #lgBody{display:none}
+body.nop #lg{left:12px}
 .maplibregl-popup-content{background:#111816;color:var(--ink);border-radius:10px;font:13px Inter;padding:10px 12px}
 .maplibregl-popup-tip{border-top-color:#111816!important;border-bottom-color:#111816!important}
 .maplibregl-popup-content b{font-family:"Inter Tight";font-size:14px}
-@media(max-width:700px){#panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46vh}#lg{top:10px;right:52px;width:min(260px,calc(100vw - 70px));max-height:48vh}}
+@media(max-width:700px){#panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46vh}#lg{left:8px;bottom:calc(46vh + 16px);width:min(260px,calc(100vw - 70px));max-height:calc(54vh - 90px)}body.nop #lg{left:8px;bottom:8px;max-height:calc(100vh - 90px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -354,7 +355,7 @@ map.addLayer({id:'cross',type:'circle',source:'cross',paint:{'circle-radius':['m
 map.addLayer({id:'cross-lbl',type:'symbol',source:'cross',filter:['<',['get','rank'],4],layout:{'text-field':['coalesce',['get','ref'],['get','name']],'text-font':['Noto Sans Medium'],'text-size':12,'text-offset':[0,-1.4],'text-anchor':'bottom'},paint:{'text-color':'#e6f5c8','text-halo-color':'#000','text-halo-width':1.6}});
 
 const b=new maplibregl.LngLatBounds();bLines.flat().forEach(c=>b.extend(c));
-map.fitBounds(b,{padding:{top:40,bottom:innerWidth>700?40:innerHeight*0.48,left:innerWidth>700?380:30,right:innerWidth>700?330:40},duration:0});
+map.fitBounds(b,{padding:{top:40,bottom:innerWidth>700?40:innerHeight*0.48,left:innerWidth>700?380:30,right:40},duration:0});
 
 const main=glist.filter(g=>g.rank<4),minor=glist.filter(g=>g.rank>=4);
 $('sCross').firstChild.nodeValue=pts.filter(q=>q.rank<4).length;
@@ -420,8 +421,8 @@ $('tabR').onclick=()=>tab(true);$('tabT').onclick=()=>tab(false);
 const setLg=open=>{$('lg').classList.toggle('closed',!open);$('lgBtn').setAttribute('aria-expanded',open);$('lgArrow').textContent=open?'▾':'▸';};
 setLg(innerWidth>700);
 $('lgBtn').onclick=()=>setLg($('lg').classList.contains('closed'));
-$('hide').onclick=()=>{$('panel').style.display='none';$('show').style.display='block';};
-$('show').onclick=()=>{$('panel').style.display='';$('show').style.display='none';};
+$('hide').onclick=()=>{$('panel').style.display='none';$('show').style.display='block';document.body.classList.add('nop');};
+$('show').onclick=()=>{$('panel').style.display='';$('show').style.display='none';document.body.classList.remove('nop');};
 
 map.on('load',async()=>{
 try{await loadIcons();build(await overpass());}
